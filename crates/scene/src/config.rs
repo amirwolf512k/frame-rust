@@ -377,7 +377,7 @@ fn yes() -> bool {
 pub struct AppSettings {
     /// Schema version for forward migrations.
     pub version: u32,
-    /// UI language code (`"auto"` on first launch, then `"en"`, `"zh-CN"`, `"tr"`, `"es"`, `"ar"`, or `"ru"`).
+    /// UI language code (`"auto"` on first launch, then `"en"`, `"zh-CN"`, `"tr"`, `"es"`, `"ar"`, `"fa"`, or `"ru"`).
     pub language: String,
     /// Quality preset identifier (`"low"`, `"medium"`, `"high"`, `"ultra"`, or `"custom"`).
     pub quality_preset: String,
@@ -1051,6 +1051,7 @@ impl AppSettings {
             "tr" | "tr-tr" | "tr_tr" => "tr".to_string(),
             value if value.split(['-', '_']).next() == Some("es") => "es".to_string(),
             "ar" | "ar-sa" | "ar_sa" | "ar-eg" => "ar".to_string(),
+            value if value.split(['-', '_']).next() == Some("fa") => "fa".to_string(),
             "ru" | "ru-ru" | "ru_ru" => "ru".to_string(),
             _ => "en".to_string(),
         };
@@ -1523,6 +1524,18 @@ mod tests {
             let roundtrip: AppSettings =
                 serde_json::from_str(&spanish.to_pretty_json().unwrap()).unwrap();
             assert_eq!(roundtrip.language, "es");
+        }
+
+        for language in ["fa", "fa-IR", "fa_IR"] {
+            let mut persian = AppSettings {
+                language: language.to_string(),
+                ..AppSettings::default()
+            };
+            persian.sanitize();
+            assert_eq!(persian.language, "fa");
+            let roundtrip: AppSettings =
+                serde_json::from_str(&persian.to_pretty_json().unwrap()).unwrap();
+            assert_eq!(roundtrip.language, "fa");
         }
 
         let mut invalid = AppSettings {

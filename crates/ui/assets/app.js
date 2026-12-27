@@ -2,7 +2,8 @@
   "use strict";
 
   const DEFAULT_LANGUAGE = "en";
-  const SUPPORTED_LANGUAGES = new Set(["en", "zh-CN", "tr", "es", "ar", "ru"]);
+  const SUPPORTED_LANGUAGES = new Set(["en", "zh-CN", "tr", "es", "ar", "fa", "ru"]);
+  const RTL_LANGUAGES = new Set(["ar", "fa"]);
   const i18n = {
     language: DEFAULT_LANGUAGE,
     requested: DEFAULT_LANGUAGE,
@@ -287,7 +288,7 @@
       i18n.language = DEFAULT_LANGUAGE;
       i18n.translations = null;
       document.documentElement.lang = DEFAULT_LANGUAGE;
-      document.documentElement.dir = DEFAULT_LANGUAGE === "ar" ? "rtl" : "ltr";
+      document.documentElement.dir = RTL_LANGUAGES.has(DEFAULT_LANGUAGE) ? "rtl" : "ltr";
       applyTranslations();
       // The filter checkboxes are built from script, so data-i18n does not reach them.
       buildFilterDrawers();
@@ -295,7 +296,7 @@
       return;
     }
     document.documentElement.lang = target;
-    document.documentElement.dir = target === "ar" ? "rtl" : "ltr";
+    document.documentElement.dir = RTL_LANGUAGES.has(target) ? "rtl" : "ltr";
     const catalog = await loadCatalog(target);
     if (i18n.requested !== target) return;
     i18n.language = target;
@@ -1434,6 +1435,7 @@
     renderOnboarding();
     renderNavCounts();
     renderTopLiveStatus();
+    renderFolderBar();
     renderGrid();
     renderInspector();
     renderDiscover();
@@ -3153,7 +3155,7 @@
       const opt = document.createElement("option");
       opt.value = m.deviceName;
       const isDef = markDefault && defKey === m.deviceName;
-      opt.textContent = `${m.label}${m.isPrimary ? ` (${t("displays.primary", "Primary")})` : ""}${isDef ? ` (${t("displays.default", "Default")})` : ""} · ${m.width}×${m.height}`;
+      opt.textContent = `${m.label}${m.isPrimary ? ` (${t("displays.primary", "Primary")})` : ""}${isDef ? ` (${t("displays.default", "Default")})` : ""} · \u200e${m.width}×${m.height}\u200e`;
       sel.appendChild(opt);
     }
     const hasDesired = [...sel.options].some((o) => o.value === desiredValue);
@@ -3828,7 +3830,7 @@
       const name = document.createElement("strong");
       name.textContent = `${m.label}${m.isPrimary ? ` · ${t("displays.primary", "Primary")}` : ""}`;
       const dev = document.createElement("span");
-      dev.textContent = `${m.width}×${m.height} · ${m.deviceName}`;
+      dev.textContent = `\u200e${m.width}×${m.height}\u200e · \u200e${m.deviceName}`;
       info.append(name, dev);
       row.append(info, buildPerDisplayPlaylistControls(m, "per-display-playlist-controls"));
       list.appendChild(row);

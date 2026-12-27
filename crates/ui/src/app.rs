@@ -631,6 +631,7 @@ fn language_from_windows_lang_id(lang_id: u16) -> &'static str {
         0x001f => "tr",
         0x000a => "es",
         0x0001 => "ar",
+        0x0029 => "fa",
         0x0019 => "ru",
         _ => "en",
     }
@@ -656,6 +657,7 @@ fn language_from_locale(var: impl Fn(&str) -> Option<String>) -> &'static str {
         match entry.split(['_', '.', '@', '-']).next() {
             Some("zh") => return "zh-CN",
             Some("tr") => return "tr",
+            Some("fa") => return "fa",
             Some("ru") => return "ru",
             Some("en" | "C" | "POSIX") => return "en",
             _ => {}
@@ -2060,6 +2062,7 @@ impl UiApp {
                     "tr" => "tr",
                     "es" => "es",
                     "ar" => "ar",
+                    "fa" => "fa",
                     "ru" => "ru",
                     _ => "en",
                 }
@@ -4481,6 +4484,7 @@ mod tests {
             language_from_locale(|n| pairs.iter().find(|p| p.0 == n).map(|p| p.1.to_string()))
         };
         assert_eq!(of(&[("LANG", "tr_TR.UTF-8")]), "tr");
+        assert_eq!(of(&[("LANG", "fa_IR.UTF-8")]), "fa");
         assert_eq!(of(&[("LANG", "ru_RU.UTF-8")]), "ru");
         assert_eq!(
             of(&[("LANG", "en_US.UTF-8"), ("LANGUAGE", "de:zh_CN")]),
@@ -4499,6 +4503,7 @@ mod tests {
         assert_eq!(language_from_windows_lang_id(0x0c0a), "es"); // Spanish (Spain)
         assert_eq!(language_from_windows_lang_id(0x240a), "es"); // Spanish (Colombia)
         assert_eq!(language_from_windows_lang_id(0x080a), "es"); // Spanish (Mexico)
+        assert_eq!(language_from_windows_lang_id(0x0429), "fa"); // Persian (Iran)
         assert_eq!(language_from_windows_lang_id(0x0419), "ru"); // Russian (Russia)
         assert_eq!(language_from_windows_lang_id(0x0409), "en"); // English (US)
         assert_eq!(language_from_windows_lang_id(0x0411), "en"); // Japanese
